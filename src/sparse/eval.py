@@ -34,6 +34,7 @@ def labels(meta):
         return gt
 
 
+# Match crossings one-to-one within 0.55 s, with the same direction and a 12% spatial gate.
 def events(pred, ref, size):
     dist = np.array(
         [

@@ -38,6 +38,7 @@ def validate(c):
     return c
 
 
+# The eight states are box center, size and their four rates of change.
 class KF:
     def __init__(self, b, t, k, cls=-1):
         self.x = np.r_[center(b), b[2:] - b[:2], np.zeros(4)]
@@ -87,6 +88,7 @@ class KF:
     def correct(self, z, R, gate, flow=False, log=None):
         if flow in self.applied:
             raise ValueError("duplicate observation")
+        # Optical flow measures center velocity. A box measures center and size.
         H = np.eye(8)[4:6] if flow else np.eye(8)[:4]
         R = np.eye(len(H)) * R
         if (
@@ -100,10 +102,12 @@ class KF:
         S = H @ self.P @ H.T + R
         gain = np.linalg.solve(S, H @ self.P).T
         nis = float(d @ np.linalg.solve(S, d))
+        # Reject outliers before mutating the state or its covariance.
         ok = nis <= gate
         before = self.x.copy()
         if ok:
             self.x += gain @ d
+            # Joseph covariance update preserves symmetry up to rounding.
             A = np.eye(8) - gain @ H
             self.P = A @ self.P @ A.T + gain @ R @ gain.T
             self.check()

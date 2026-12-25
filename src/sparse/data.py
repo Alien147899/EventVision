@@ -92,6 +92,7 @@ def infer(model, im, p):
         b = raw[:4, keep].T.copy()
         b[:, :2] -= b[:, 2:] / 2
         b[:, 2:] += b[:, :2]
+        # Undo the letterbox padding and scale before evaluating boxes in camera pixels.
         b = np.clip(
             (b - [left, top, left, top]) * [w / sx, h / sy, w / sx, h / sy],
             0,
@@ -110,6 +111,7 @@ def infer(model, im, p):
         ]
 
 
+# Share cached detections across methods only for the same input and inference settings.
 class Detector:
     model = None
 

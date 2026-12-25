@@ -19,3 +19,8 @@ models/
 research_deps/
 data/raw/
 !evidence/inputs.json
+!docs/architecture.png
+!docs/errors.png
+!docs/f1.png
+!docs/tracking.png
+!docs/comparison.mp4

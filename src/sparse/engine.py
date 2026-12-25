@@ -22,6 +22,7 @@ class Memory:
         self.history.setdefault(k, []).append((t, *center(b)))
 
     def cross(self, k, b, i, t, sign, cls, position, source):
+        # Count each track at most once in each direction.
         if not sign or (k, sign) in self.counted:
             return
         self.counted.add((k, sign))
@@ -92,6 +93,7 @@ class Memory:
         self.events.append(e)
 
 
+# Fixed deadlines and the optional adaptive budget use video timestamps.
 class Schedule:
     def __init__(self, hz, offset, adaptive, c):
         self.hz = hz
@@ -280,6 +282,7 @@ class Engine:
         raw = [x for x in raw if self.zone.allows(x[:4], shape)]
         high = [x for x in raw if x[4] > 0.30]
         boxes = [x[:4] for x in high]
+        # These adapters only advance when the detector actually ran.
         if mode in ("B0", "B1", "B3", "B4", "B5"):
             if not run:
                 return {}
@@ -321,6 +324,7 @@ class Engine:
                     fg = cv2.resize(fg, (w, h), interpolation=cv2.INTER_NEAREST)
         if run:
             self.tick = getattr(self, "tick", 0) + 1
+        # Measure flow at previous track locations before predicting the new state.
         obs = observe(self.tracks, self.gray, gray, fg, c, p, i + 1)
         self.gray = gray
         if self.logs["motion"] is not None:
@@ -335,6 +339,7 @@ class Engine:
                 continue
             r = o["motion_reliability"]
             q.r = r
+            # Lower reliability increases the velocity variance in adaptive mode.
             R = (
                 (2 / dt) ** 2
                 if c["mode"] == "KF_FIXED_FLOW"

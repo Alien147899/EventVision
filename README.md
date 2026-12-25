@@ -2,6 +2,25 @@
 
 This repository contains the field experiments for EventVision. We count crossings of a virtual line while calling a pretrained YOLOv8n detector at 5 Hz. The tracker can use intermediate video frames. MEVDT is used for grayscale images and labels only. A crossing event here means a vehicle center crossing the line.
 
+## Watch the comparison
+
+[Download the 30-second MP4](https://raw.githubusercontent.com/Alien147899/EventVision/main/docs/comparison.mp4) ? [Rebuild the replay](experiments/replay.py) ? [Experiment results](#findings)
+
+Both methods receive the same 75 YOLO calls in each 15-second segment. The replay plots measured box coordinates and short center trails on a blank canvas. The blue line is the counting boundary. The left panel holds the last detector sample between calls. The right panel runs the motion tracker on the 25 FPS video. The top counter shows reference crossings to date. The bottom row gives offline totals for the entire segment.
+
+![End of each segment with detection overlap on the left and motion assistance on the right](docs/tracking.png)
+
+- **00:00?00:15, MVI_40901.** B7 matched all 10 crossings. B0 missed one. Neither method added an extra count.
+- **00:15?00:30, MVI_39511.** Both matched 5 of 8 crossings. B7 produced 6 extra counts versus 1 for B0. An apparent increase in traffic can therefore be a counting error.
+
+These two examples illustrate different outcomes. The main comparison uses all eight full recordings.
+
+## System architecture
+
+![Four methods receive identical sparse YOLO detections. B7 and New also process intermediate frames.](docs/architecture.png)
+
+The tracker processes frames in time order. An empty detector result and a skipped call are handled separately. Offline scoring matches events one-to-one with the same direction, a time difference up to 0.55 seconds and a position difference up to 12% of the line length.
+
 ## Findings
 
 Eight full UA-DETRAC recordings, 11,365 frames, 297 reference crossings, 2,273 scheduled detector calls per method.
@@ -15,7 +34,13 @@ Eight full UA-DETRAC recordings, 11,365 frames, 297 reference crossings, 2,273 s
 
 B7 recovered ten more crossings than B0 and added sixteen extra counts. B2 had the highest F1. The paired video bootstrap interval for B2 minus B0 includes zero. See [summary](evidence/summary.csv) and [paired intervals](evidence/paired_f1.csv). UA15 is the first 375 frames of each UAfull video. Do not pool the two evaluations.
 
-## Setup
+![Missed and extra crossing counts by method](docs/errors.png)
+
+![Pooled crossing F1 by method](docs/f1.png)
+
+The dashed line marks the B0 score. F1 is pooled across events. IDF1 and HOTA in the CSV are averages over sequences.
+
+## Software requirements
 
 Run from the repository root. The reference machine used Windows, Python 3.14, Intel Arc 140V and OpenVINO with CPU fallback. Use a virtual environment and curl. PowerShell commands follow.
 
@@ -29,7 +54,13 @@ python scripts/model.py
 python scripts/prepare_sparse.py --core
 ```
 
-The [pretrained YOLOv8n ONNX weights](https://huggingface.co/salim4n/yolov8n-detect-onnx/resolve/98100409491fa67f62a2e780a4efe485b86dfd0b/yolov8n-onnx-web/yolov8n.onnx) are downloaded to models/yolov8n.onnx and verified by SHA-256. We did no detector training. The unit tests need no dataset. TrackEval may warn about optional BURST support without pycocotools. The evaluation uses bounding boxes.
+## Pretrained model
+
+The [pretrained YOLOv8n ONNX weights](https://huggingface.co/salim4n/yolov8n-detect-onnx/resolve/98100409491fa67f62a2e780a4efe485b86dfd0b/yolov8n-onnx-web/yolov8n.onnx) are downloaded to models/yolov8n.onnx and verified by SHA-256. We did no detector training. The download is pinned to an external revision. See the [model host](https://huggingface.co/salim4n/yolov8n-detect-onnx) and [Ultralytics licensing](https://www.ultralytics.com/license) before redistribution.
+
+Expected SHA-256 is `162ec5e9d2886fc411e4b81811c731e81a72c8f85571de1e0ab040833d92d4f2`. Run `python scripts/model.py` to verify an existing file.
+
+ The unit tests need no dataset. TrackEval may warn about optional BURST support without pycocotools. The evaluation uses bounding boxes.
 
 ## Reproduce a single sequence
 
@@ -60,4 +91,17 @@ python -m experiments.field_study test
 python -m experiments.field_report
 ```
 
-Run field_full before field_report. The report checks 252 field runs and writes CSVs and error plots under results/sparse/field/. See src/sparse/engine.py for scheduling and tracking, core.py for motion estimation and gating, and eval.py for offline scoring. The public subset excludes private development clips and related experiments. Its normalized code fingerprint is 0a38b6f4085a. The archived results came from workspace version 9e7d6720c499.
+Run field_full before field_report. The report checks 252 field runs and writes CSVs and error plots under results/sparse/field/. See src/sparse/engine.py for scheduling and tracking, core.py for motion estimation and gating, and eval.py for offline scoring. The public subset excludes private development clips and related experiments. Its normalized code fingerprint is f6118fab4b47. The archived results came from workspace version 9e7d6720c499.
+
+## Regenerate the visual evidence
+
+Run `python scripts/figures.py` from the repository root to regenerate the architecture, error and F1 plots using the archived CSV. To render the comparison, complete the core setup and supply MVI_40901.mp4, MVI_39511.mp4 and annotations.zip using the paths above.
+
+```powershell
+python -m experiments.replay
+python -m experiments.replay --footage
+```
+
+The first command writes the derived replay and stills to docs/. The second renders a local camera overlay under results/sparse/field/camera.mp4. Both commands score predictions after tracking. XML annotations supply the reference counters and evaluation masks. The source videos and raw annotations remain outside the repository.
+
+Dataset credit: Longyin Wen et al., *UA-DETRAC: A New Benchmark and Protocol for Multi-Object Detection and Tracking*, Computer Vision and Image Understanding, 2020. [Project and citation](https://sites.google.com/view/daweidu/projects/ua-detrac).

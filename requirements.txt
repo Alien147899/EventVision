@@ -6,3 +6,4 @@ openvino
 matplotlib
 pytest
 tabulate
+imageio-ffmpeg

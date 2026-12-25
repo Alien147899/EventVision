@@ -24,6 +24,7 @@ class Rescue:
         self.states = {}
         self.calls = 0
 
+    # Propose foreground boxes for regions poorly covered by detections.
     def proposals(self, gray, boxes):
         candidates = self.bg.detect(gray, max_area=gray.size * 0.4)
         # Widespread foreground is unreliable under camera shake or lighting changes.
