@@ -1,0 +1,8 @@
+numpy
+scipy
+opencv-python-headless
+PyYAML
+openvino
+matplotlib
+pytest
+tabulate

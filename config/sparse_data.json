@@ -1,0 +1,18 @@
+{
+  "A": {
+    "seq": "1581956305832790936",
+    "fps": 24,
+    "camera": "MEVDT_A",
+    "split": "validation",
+    "axis": 0,
+    "sign": 0
+  },
+  "B": {
+    "seq": "1603470907722265364",
+    "fps": 24,
+    "camera": "MEVDT_B",
+    "split": "validation",
+    "axis": 0,
+    "sign": 0
+  }
+}

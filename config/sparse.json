@@ -1,0 +1,49 @@
+{
+  "seed": 42,
+  "mode": "KF_ADAPTIVE_FLOW_GATED",
+  "weights": [
+    0.3,
+    0.25,
+    0.3,
+    0.15
+  ],
+  "enable_fb_check": true,
+  "enable_motion_consistency": true,
+  "enable_foreground_support": true,
+  "enable_reliability": true,
+  "enable_cross_id_suppression": true,
+  "mog": true,
+  "association": "adaptive",
+  "cost": [
+    0.35,
+    0.4,
+    0.15,
+    0.1
+  ],
+  "rmin": 100,
+  "rmax": 14400,
+  "gamma": 2,
+  "nis": 13.816,
+  "det_gate": 18.47,
+  "points": 48,
+  "min_r": 0.45,
+  "window": 0.25,
+  "ttl": 0.4,
+  "scale": 1,
+  "mog_stride": 1,
+  "refresh": 1,
+  "roi": false,
+  "conditional": false,
+  "batch": true,
+  "shared": true,
+  "min_gap": 0.0666666667,
+  "max_gap": 0.6,
+  "risk": [
+    0.2,
+    0.2,
+    0.15,
+    0.1,
+    0.15,
+    0.2
+  ]
+}
