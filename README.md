@@ -4,14 +4,14 @@ This repository contains the field experiments for EventVision. We count crossin
 
 ## Watch the comparison
 
-[Download the 30-second MP4](https://raw.githubusercontent.com/Alien147899/EventVision/main/docs/comparison.mp4) ? [Rebuild the replay](experiments/replay.py) ? [Experiment results](#findings)
+[Download the 30-second MP4](https://raw.githubusercontent.com/Alien147899/EventVision/main/docs/comparison.mp4) | [Rebuild the replay](experiments/replay.py) | [Experiment results](#findings)
 
 Both methods receive the same 75 YOLO calls in each 15-second segment. The replay plots measured box coordinates and short center trails on a blank canvas. The blue line is the counting boundary. The left panel holds the last detector sample between calls. The right panel runs the motion tracker on the 25 FPS video. The top counter shows reference crossings to date. The bottom row gives offline totals for the entire segment.
 
 ![End of each segment with detection overlap on the left and motion assistance on the right](docs/tracking.png)
 
-- **00:00?00:15, MVI_40901.** B7 matched all 10 crossings. B0 missed one. Neither method added an extra count.
-- **00:15?00:30, MVI_39511.** Both matched 5 of 8 crossings. B7 produced 6 extra counts versus 1 for B0. An apparent increase in traffic can therefore be a counting error.
+- **00:00 to 00:15, MVI_40901.** B7 matched all 10 crossings. B0 missed one. Neither method added an extra count.
+- **00:15 to 00:30, MVI_39511.** Both matched 5 of 8 crossings. B7 produced 6 extra counts versus 1 for B0. An apparent increase in traffic can therefore be a counting error.
 
 These two examples illustrate different outcomes. The main comparison uses all eight full recordings.
 
@@ -60,7 +60,7 @@ The [pretrained YOLOv8n ONNX weights](https://huggingface.co/salim4n/yolov8n-det
 
 Expected SHA-256 is `162ec5e9d2886fc411e4b81811c731e81a72c8f85571de1e0ab040833d92d4f2`. Run `python scripts/model.py` to verify an existing file.
 
- The unit tests need no dataset. TrackEval may warn about optional BURST support without pycocotools. The evaluation uses bounding boxes.
+The unit tests need no dataset. TrackEval may warn about optional BURST support without pycocotools. The evaluation uses bounding boxes.
 
 ## Reproduce a single sequence
 
@@ -82,7 +82,7 @@ python -m experiments.field_full
 
 For all controls, the preparation script downloads and checks [SORT](https://github.com/abewley/sort), [ByteTrack](https://github.com/FoundationVision/ByteTrack) and [OC-SORT](https://github.com/noahcao/OC_SORT) against scripts/upstream.json. It adapts imports and builds local copies in results/sparse/lib. Each dependency retains its upstream license. Core mode records the expected hashes only. The complete setup requires the actual matching sources.
 
-Extract [MEVDT](https://doi.org/10.7302/d5k3-9150) under data/raw/Dataset/ preserving Traffic Sequences/<scene>/<sequence>/ with PNGs and imageTimes CSVs, and gt/<scene>/<sequence>/<sequence>-custom24.txt. The test split is in data/metadata/split.csv.
+Extract [MEVDT](https://doi.org/10.7302/d5k3-9150) under data/raw/Dataset/ preserving `Traffic Sequences/<scene>/<sequence>/` with PNGs and imageTimes CSVs, and `gt/<scene>/<sequence>/<sequence>-custom24.txt`. The test split is in data/metadata/split.csv.
 
 ```powershell
 python scripts/prepare_sparse.py
